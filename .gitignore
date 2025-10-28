@@ -5,3 +5,10 @@ faces_db
 test_images
 
 enrollment
+
+face_embeddings
+
+.env
+
+__pycache__
+
