@@ -5,6 +5,7 @@ import numpy as np
 from keras_facenet import FaceNet
 from sklearn.metrics.pairwise import cosine_similarity
 import cv2
+from typing import Optional, Dict, Any, List, Tuple
 
 class crasification_face:
     #初期化
@@ -39,18 +40,32 @@ class crasification_face:
             exit()
 
     #顔検出
-    def detection_face(self, img):
+    def detection_face(self, img: np.ndarray) -> Optional[np.ndarray]:
+        # 🚨 UnboundLocalError 対策: 顔画像が検出されなかった場合のデフォルト値を None に設定
+        face_img = None 
+        
+        # グレースケール変換
         gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-        faces = self.detector.detectMultiScale(gray, 1.3, 5)
-        face_imgs = []
-        for (x, y, w, h) in faces:
+        
+        # 顔の検出
+        # faces は [(x, y, w, h), ...] のタプルのリスト
+        faces: Tuple[int, int, int, int] = self.detector.detectMultiScale(gray, 1.3, 5)
+        
+        if len(faces) > 0:
+            # 最も大きな顔（ここでは最初の顔）を使用する
+            x, y, w, h = faces[0]
+            
+            # 顔の部分を切り抜く
             face_img = img[y:y+h, x:x+w]
-            face_imgs.append((face_img, (x, y, w, h)))
-
+            
+        # 顔が検出されなかった場合、face_img は None のまま return される
         return face_img
     
     #顔認識
     def recognition_face(self, face_img):
+        if face_img is None:
+            return {"name": "No Face Detected", "score": 0.0}
+
         # 顔を160x160にリサイズして特徴抽出
         img_rgb = cv2.cvtColor(face_img, cv2.COLOR_BGR2RGB)
         img_rgb = cv2.resize(img_rgb, (160, 160))
@@ -65,6 +80,8 @@ class crasification_face:
 
         # 類似度判定
         if best_score >= self.THRESHOLD:
-            return {"name": str(predicted_name),"score": float(best_score)}
+            #return {"name": str(predicted_name),"score": float(best_score)}
+            model_path = "app/closet/test/model.glb"  # 例：サーバーにある3Dモデル
+            return model_path
         else:
-            return {"Unknown", str(best_score)}
+            return model_path
