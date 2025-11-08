@@ -1,31 +1,29 @@
 from app.services import face_services
 import numpy as np
 import cv2
-from starlette.responses import FileResponse
 
-face_service = face_services.crasification_face() 
+# サービスをインスタンス化
+face_service = face_services.classification_face() 
 
 #顔認識
-def crassification_face(img_bytes: bytes):
-
+def classification_face(img_bytes: bytes):
+    """
+    画像バイトデータを受け取り、顔認識を実行して結果を辞書で返す。
+    """
     npimg = np.frombuffer(img_bytes, np.uint8)
-
     img = cv2.imdecode(npimg, cv2.IMREAD_COLOR)
 
-    # 【重要: デコードが成功したかチェック】
     if img is None:
-        # デコードに失敗した場合（ファイル破損、非対応フォーマットなど）
-        print("ERROR: cv2.imdecode に失敗しました。バイナリデータが有効な画像ファイルではない可能性があります。")
-        # 適切なエラー処理を行う
-        raise ValueError("画像ファイルのデコードに失敗しました。")
+        print("ERROR: cv2.imdecode failed. The image data may be corrupt or in an unsupported format.")
+        return {"success": False, "message": "Failed to decode image file."}
 
-    #face_imgから顔を抽出
+    # 顔を検出
     face_img = face_service.detection_face(img)
 
-    #imgから顔を認識
-    model_path = face_service.recognition_face(face_img)
+    # 検出した顔を認識
+    result = face_service.recognition_face(face_img)
 
-    return FileResponse(model_path, media_type="gltf-binary")
+    return result
 
 """  
 #顔ベクトル登録
