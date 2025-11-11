@@ -44,7 +44,11 @@ class classification_face:
     def detection_face(self, img: np.ndarray) -> Optional[np.ndarray]:
         face_img = None 
         gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-        faces: Tuple[int, int, int, int] = self.detector.detectMultiScale(gray, 1.3, 5)
+        faces: Tuple[int, int, int, int] = self.detector.detectMultiScale(gray,
+            scaleFactor=1.1,       # 1.3 → 1.1 にすると小さい顔も検出されやすい
+            minNeighbors=5,        # 高くすると誤検出減るが検出されにくくなる
+            minSize=(30, 30),      # 顔の最小サイズを指定
+            flags=cv2.CASCADE_SCALE_IMAGE)
         
         if len(faces) > 0:
             x, y, w, h = faces[0]
@@ -55,6 +59,7 @@ class classification_face:
     #顔認識
     def recognition_face(self, face_img: Optional[np.ndarray]) -> Dict[str, Any]:
         if face_img is None:
+            print("顔の画像がface_servicesまで届いてない")
             return {"success": False, "message": "No face detected in the image."}
 
         # 顔を160x160にリサイズして特徴抽出
@@ -65,17 +70,21 @@ class classification_face:
 
         # 登録データがない場合は、認識処理をスキップ
         if not self.known_encodings:
+            print("認識情報がない")
             return {"success": False, "message": "No registered face data available."}
 
         # 登録データとの類似度を計算
         similarities = cosine_similarity([test_emb], self.known_encodings)[0]
         best_match_idx = np.argmax(similarities)
         best_score = similarities[best_match_idx]
+        print("計算終了")
         
         # 類似度判定
+        model_path = "app/closet/test/changhe_Z-10.glb"
         if best_score >= self.THRESHOLD:
             predicted_name = self.known_names[best_match_idx]
-            model_path = "app/closet/test/model.glb"  # 本来はpredicted_nameに応じてモデルパスを変える
+            print(f"{predicted_name}を認識しました。")
+            model_path = "app/closet/test/changhe_Z-10.glb"  # 本来はpredicted_nameに応じてモデルパスを変える
             return {
                 "success": True, 
                 "model_path": model_path,
@@ -83,8 +92,10 @@ class classification_face:
                 "score": float(best_score)
             }
         else:
+            print("似た顔がありません。")
             return {
-                "success": False, 
+                "success": True, 
+                "model_path": model_path,
                 "message": "No matching face found.",
                 "score": float(best_score)
             }
