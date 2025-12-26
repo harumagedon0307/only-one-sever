@@ -80,11 +80,11 @@ class classification_face:
         print("計算終了")
         
         # 類似度判定
-        model_path = "app/closet/test/changhe_Z-10.glb"
+        model_path = "app/closet/test/Maid.glb"
         if best_score >= self.THRESHOLD:
             predicted_name = self.known_names[best_match_idx]
             print(f"{predicted_name}を認識しました。")
-            model_path = "app/closet/test/changhe_Z-10.glb"  # 本来はpredicted_nameに応じてモデルパスを変える
+            model_path = "app/closet/test/Maid.glb"  # 本来はpredicted_nameに応じてモデルパスを変える
             return {
                 "success": True, 
                 "model_path": model_path,

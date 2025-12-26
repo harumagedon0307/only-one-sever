@@ -18,12 +18,12 @@ def classification_face(img_bytes: bytes):
         return {"success": False, "message": "Failed to decode image file."}
 
     # 顔を検出
-    print("detection_faceの呼び出し")
-    face_img = face_service.detection_face(img)
+    #print("detection_faceの呼び出し")
+    #face_img = face_service.detection_face(img)
 
     # 検出した顔を認識
     print("recognition_faceの呼び出し")
-    result = face_service.recognition_face(face_img)
+    result = face_service.recognition_face(img)
 
     return result
 
