@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Request, UploadFile, File
 from app.controllers import face_controller
 from starlette.responses import FileResponse, JSONResponse
+import os
 
 router = APIRouter(prefix="/face", tags=["face"])
 
@@ -23,3 +24,36 @@ async def classification_face(file: UploadFile = File(...)): # <-- 引数を変�
 @router.post("/Registration_face")
 def Registration_face():
     return face_controller.Registration_face()
+
+# ムキムキGLBファイルアップロード
+@router.post("/upload_muscle_glb")
+async def upload_muscle_glb(file: UploadFile = File(...)):
+    """
+    Unityから筋肉+服のGLBファイルを受信し、app/closet/test/に保存して返す
+    """
+    print("GLBファイル受信:", file.filename)
+    
+    # 保存先ディレクトリ（Maid.glbと同じ場所）
+    save_dir = "app/closet/test"
+    os.makedirs(save_dir, exist_ok=True)
+    
+    # ファイル名を固定（muscle_with_cloth.glb）
+    save_path = os.path.join(save_dir, "muscle_with_cloth.glb")
+    
+    try:
+        # GLBファイルを読み込んで保存
+        glb_bytes = await file.read()
+        with open(save_path, "wb") as f:
+            f.write(glb_bytes)
+        
+        print(f"GLBファイル保存完了: {save_path} ({len(glb_bytes)} bytes)")
+        
+        # 保存したファイルを返す
+        return FileResponse(save_path, media_type="model/gltf-binary", filename="muscle_with_cloth.glb")
+        
+    except Exception as e:
+        print(f"GLBファイル保存エラー: {e}")
+        return JSONResponse(content={
+            "success": False,
+            "error": str(e)
+        }, status_code=500)
