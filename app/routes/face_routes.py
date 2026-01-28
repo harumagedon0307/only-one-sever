@@ -57,18 +57,3 @@ async def upload_muscle_glb(file: UploadFile = File(...)):
             "success": False,
             "error": str(e)
         }, status_code=500)
-
-# 筋肉GLBファイル取得
-@router.get("/get_muscle_glb")
-async def get_muscle_glb():
-    """
-    保存されているmuscle_with_cloth.glbを返す
-    """
-    save_path = "app/closet/test/muscle_with_cloth.glb"
-    if os.path.exists(save_path):
-        return FileResponse(save_path, media_type="model/gltf-binary", filename="muscle_with_cloth.glb")
-    else:
-        return JSONResponse(content={
-            "success": False,
-            "error": "File not found"
-        }, status_code=404)
